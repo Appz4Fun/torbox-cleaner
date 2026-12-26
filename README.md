@@ -1,5 +1,10 @@
 # torbox-cleaner
 
+<a href="https://torbox-cleaner.xbmc4lyfe.com/"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://appz4fun.xbmc4lyfe.com/assets/cards/torbox-cleaner-dark.svg">
+  <img src="https://appz4fun.xbmc4lyfe.com/assets/cards/torbox-cleaner-light.svg" width="49%" alt="Open the project site">
+</picture></a>
+
 torbox-cleaner deletes the cloud-stored items in your
 [TorBox](https://torbox.app/dashboard) account: torrents, usenet downloads, and
 web downloads. It uses the [TorBox API](https://api-docs.torbox.app/). You can
@@ -174,20 +179,12 @@ uv run pytest                     # unit tests; no network access
 npm install && npm run docs:dev   # docs at http://localhost:5173
 ```
 
-## GitHub Pages documentation
+## Documentation
 
-In the GitHub repository, set **Settings → Pages → Build and deployment →
-Source** to **GitHub Actions**. The documentation workflow builds and deploys
-only on pushes to `main`, including merged pull requests. It has no manual,
-scheduled, or pull-request trigger. Every push to `main` rebuilds the docs.
-
-The workflow uses the Pages base path automatically, so links and assets work
-under the repository URL or a configured custom domain. Local development
-continues to use `/`. To check a repository subpath locally:
-
-```bash
-DOCS_BASE=/torbox-cleaner/ npm run docs:build
-```
+[Read the guide](https://torbox-cleaner.xbmc4lyfe.com/). The workflow builds the documentation on pull
+requests. Updates to main publish the site to Cloudflare and verify the
+live page over HTTPS. To preview changes locally, run `npm ci` and
+`npm run docs:dev`.
 
 ## Source releases
 

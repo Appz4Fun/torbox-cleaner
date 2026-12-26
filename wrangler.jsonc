@@ -1,0 +1,16 @@
+{
+  "name": "appz4fun-torbox-cleaner",
+  "compatibility_date": "2026-05-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    {
+      "pattern": "torbox-cleaner.xbmc4lyfe.com",
+      "custom_domain": true
+    }
+  ],
+  "assets": {
+    "directory": "./docs/.vitepress/dist",
+    "html_handling": "auto-trailing-slash"
+  }
+}
