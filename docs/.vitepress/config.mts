@@ -5,18 +5,13 @@ export default defineConfig({
   title: 'torbox-cleaner',
   description: 'Bulk-delete cloud items from your TorBox account.',
   cleanUrls: true,
+  transformHtml: html => html.replace('<html ', '<html data-product="torbox-cleaner" '),
   head: [
-    ['link', { rel: 'preconnect', href: 'https://fonts.googleapis.com' }],
-    ['link', { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' }],
-    [
-      'link',
-      {
-        rel: 'stylesheet',
-        href: 'https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Mono&family=Roboto:wght@400;500&display=swap',
-      },
-    ],
+    ['link', { rel: 'stylesheet', href: 'https://appz4fun.xbmc4lyfe.com/oxide/oxide.css' }],
+    ['link', { rel: 'icon', href: 'https://appz4fun.xbmc4lyfe.com/assets/glyphs/torbox-cleaner.svg' }],
   ],
   themeConfig: {
+    logo: { light: 'https://appz4fun.xbmc4lyfe.com/assets/glyphs/torbox-cleaner.svg', dark: 'https://appz4fun.xbmc4lyfe.com/assets/glyphs/torbox-cleaner-dark.svg' },
     nav: [
       { text: 'Guide', link: '/guide/getting-started' },
       { text: 'CLI reference', link: '/reference/cli' },

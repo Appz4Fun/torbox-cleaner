@@ -1,48 +1,71 @@
-name: Deploy documentation to GitHub Pages
+name: Deploy site
 
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: github-pages
+  group: cloudflare-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  build:
+  check:
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+       contains(fromJSON(vars.APPZ4FUN_MEMBERS || '[]'), github.event.pull_request.user.login) &&
+       contains(fromJSON(vars.APPZ4FUN_MEMBERS || '[]'), github.actor) &&
+       contains(fromJSON(vars.APPZ4FUN_MEMBERS || '[]'), github.triggering_actor))
     runs-on: [self-hosted, home-linux]
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: 22
-          cache: npm
-      - name: Configure Pages
-        id: pages
-        uses: actions/configure-pages@v5
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
       - run: npm ci
-      - name: Build documentation
-        run: npm run docs:build
-        env:
-          DOCS_BASE: ${{ steps.pages.outputs.base_path }}/
-      - name: Upload documentation
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: docs/.vitepress/dist
+      - run: npm run docs:build
+      - name: Check upload
+        run: npx --yes wrangler@4.177.0 deploy --dry-run
 
   deploy:
-    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: check
     runs-on: [self-hosted, home-linux]
-    permissions:
-      pages: write
-      id-token: write
+    timeout-minutes: 10
     environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      name: cloudflare
+      url: https://torbox-cleaner.xbmc4lyfe.com/
     steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run docs:build
+      - name: Publish Worker version
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          : "${CLOUDFLARE_API_TOKEN:?}" "${CLOUDFLARE_ACCOUNT_ID:?}"
+          tag="gh-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          npx --yes wrangler@4.177.0 versions upload --tag "$tag"
+          npx --yes wrangler@4.177.0 versions deploy --version-tag "$tag" --percentage 100 --yes
+      - name: Verify live HTML over HTTPS
+        run: |
+          for delay in 1 2 4 8 16; do
+            if curl -fsS --max-time 15 https://torbox-cleaner.xbmc4lyfe.com/ | cmp -s - docs/.vitepress/dist/index.html; then exit 0; fi
+            sleep "$delay"
+          done
+          curl -fsS --max-time 15 https://torbox-cleaner.xbmc4lyfe.com/ | cmp - docs/.vitepress/dist/index.html
