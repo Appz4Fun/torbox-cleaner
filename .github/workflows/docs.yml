@@ -22,7 +22,7 @@ jobs:
        contains(fromJSON(vars.APPZ4FUN_MEMBERS || '[]'), github.event.pull_request.user.login) &&
        contains(fromJSON(vars.APPZ4FUN_MEMBERS || '[]'), github.actor) &&
        contains(fromJSON(vars.APPZ4FUN_MEMBERS || '[]'), github.triggering_actor))
-    runs-on: [self-hosted, home-linux]
+    runs-on: [self-hosted, home-linux-small]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -39,7 +39,7 @@ jobs:
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: check
-    runs-on: [self-hosted, home-linux]
+    runs-on: [self-hosted, home-linux-small]
     timeout-minutes: 45
     environment:
       name: cloudflare
