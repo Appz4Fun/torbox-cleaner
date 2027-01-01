@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   release:
-    runs-on: [self-hosted, home-linux]
+    runs-on: [self-hosted, home-linux-light]
     permissions:
       contents: write
     steps:
